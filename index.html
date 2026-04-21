@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard KPI แพทย์แผนไทย</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface2: #f0f4f9;
+    --border: #d8e0eb;
+    --green: #1a7f37;
+    --green-dim: #d4f0dc;
+    --red: #cf222e;
+    --red-dim: #fce8e8;
+    --gold: #9a6700;
+    --gold-dim: #fdf3d0;
+    --blue: #0969da;
+    --blue-dim: #dbeafe;
+    --purple: #6e40c9;
+    --text: #1a202c;
+    --text-muted: #57606a;
+    --text-dim: #8c959f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f4f9 50%, #e8f0fe 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .header-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #3fb950, #58a6ff);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .header-date { margin-left: auto; font-size: 11px; color: var(--text-dim); text-align: right; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Sarabun', sans-serif;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* MAIN */
+  .main { padding: 20px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: #0969da55; }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+  .stat-value { font-size: 32px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -1px; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); }
+  .stat-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+
+  /* KPI OVERVIEW ROW */
+  .kpi-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .kpi-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .kpi-num-badge {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .kpi-title { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  .kpi-big { font-size: 36px; font-weight: 800; letter-spacing: -1.5px; }
+  .kpi-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .kpi-progress { margin-top: 12px; }
+  .kpi-progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); margin-bottom: 5px; }
+  .kpi-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .kpi-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-bar label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .filter-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  .filter-select:focus { border-color: var(--blue); }
+  .search-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px;
+    outline: none;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-box::placeholder { color: var(--text-dim); }
+  .search-box:focus { border-color: var(--blue); }
+  .reset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text-muted);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 12px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--border); color: var(--text); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .table-header-bar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .table-title { font-size: 13px; font-weight: 600; }
+  .count-badge {
+    background: var(--border);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .sort-hint { margin-left: auto; font-size: 11px; color: var(--text-dim); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--surface2);
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.sorted { color: var(--blue); }
+  thead th .sort-arrow { margin-left: 4px; opacity: 0.5; }
+  thead th.sorted .sort-arrow { opacity: 1; }
+  tbody tr {
+    border-bottom: 1px solid #eaf0f6;
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  tbody tr:hover { background: #f0f4f9; }
+  tbody tr.selected { background: #dbeafe; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 10px 12px; vertical-align: middle; }
+  td.name-col { font-weight: 500; max-width: 220px; }
+  td.code-col { font-family: monospace; font-size: 12px; color: var(--text-muted); }
+
+  .size-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .size-L { background: #dbeafe; color: #0969da; }
+  .size-M { background: #ede9fe; color: #6e40c9; }
+  .size-S { background: #d4f0dc; color: #1a7f37; }
+
+  .pass-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pass { background: var(--green-dim); color: var(--green); }
+  .fail { background: var(--red-dim); color: var(--red); }
+
+  .pct-cell { font-weight: 700; font-size: 14px; }
+  .pct-green { color: var(--green); }
+  .pct-red { color: var(--red); }
+  .pct-gold { color: var(--gold); }
+
+  /* DETAIL PANEL */
+  .detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .detail-panel {
+    position: fixed;
+    right: 0; top: 0; bottom: 0;
+    width: 460px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 201;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .detail-panel.open { transform: translateX(0); }
+  .detail-overlay.open { display: block; }
+  .detail-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .detail-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .detail-code { font-size: 11px; color: var(--text-dim); font-family: monospace; margin-bottom: 4px; }
+  .detail-name { font-size: 18px; font-weight: 700; line-height: 1.3; padding-right: 40px; }
+  .detail-size-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .detail-body { padding: 20px; flex: 1; }
+  .detail-section { margin-bottom: 20px; }
+  .detail-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .detail-kpi-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .detail-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .detail-kpi-label { font-size: 12px; color: var(--text-muted); line-height: 1.4; max-width: 65%; }
+  .detail-kpi-pct { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .detail-kpi-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .detail-kpi-bar-fill { height: 100%; border-radius: 3px; }
+  .detail-kpi-meta { font-size: 11px; color: var(--text-dim); }
+  .detail-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .detail-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .detail-stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .detail-stat-value { font-size: 20px; font-weight: 700; }
+
+  /* RANKING VIEW */
+  .ranking-section { margin-bottom: 24px; }
+  .ranking-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rank-icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ranking-list { display: flex; flex-direction: column; gap: 6px; }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .rank-item:hover { border-color: #0969da55; background: #f0f4f9; }
+  .rank-num {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .rank-1 { background: #fdf3d0; color: #9a6700; }
+  .rank-2 { background: #e8edf4; color: #57606a; }
+  .rank-3 { background: #fde8d8; color: #bc4c00; }
+  .rank-other { background: #f0f4f9; color: #8c959f; }
+  .rank-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .rank-pct {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .rank-bar-wrap { width: 80px; }
+  .rank-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .rank-bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+  .rank-badge { font-size: 10px; }
+
+  /* TOP PERFORMERS GRID */
+  .top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .top-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: all 0.15s;
+  }
+  .top-card:hover { border-color: #0969da44; transform: translateY(-1px); }
+  .top-card-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px; }
+  .top-card-name { font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+  .top-card-pct { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
+  .top-card-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 15px; font-weight: 700; }
+  .section-sub { font-size: 12px; color: var(--text-muted); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ANIMATION */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-in { animation: fadeIn 0.3s ease forwards; }
+
+  /* MINI DONUT */
+  .donut-wrap { display: flex; align-items: center; gap: 14px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 5px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f3f6fb; }
+  ::-webkit-scrollbar-thumb { background: #d8e0eb; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b0bac8; }
+
+  @media (max-width: 1000px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi-overview { grid-template-columns: 1fr; }
+    .top-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-icon">🌿</div>
+    <div>
+      <div class="header-title">Dashboard KPI แพทย์แผนไทยและการแพทย์ทางเลือก</div>
+      <div class="header-sub">รายงาน ณ วันที่ 4 เมษายน 2569 · รพ.สต. ในเขตรับผิดชอบ</div>
+    </div>
+    <div class="header-date">ข้อมูล HDC<br>4 เม.ย. 2569</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPage('overview')">📊 ภาพรวม</div>
+  <div class="tab" onclick="showPage('ranking')">🏆 ผลงานเด่น</div>
+  <div class="tab" onclick="showPage('table')">📋 รายละเอียด</div>
+</div>
+
+<!-- PAGE: OVERVIEW -->
+<div class="main page active" id="page-overview">
+
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="stat-label">จำนวน รพ.สต. ทั้งหมด</div>
+      <div class="stat-value" style="color: var(--blue)">99</div>
+      <div class="stat-sub">L: 5 · M: 64 · S: 30 แห่ง</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ผ่าน KPI 1 (การรับบริการ)</div>
+      <div class="stat-value" style="color: var(--green)">66</div>
+      <div class="stat-sub">จาก 99 แห่ง · 66.7%</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="width:66.7%;background:var(--green)"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ผ่าน KPI 2 (มูลค่าสมุนไพร)</div>
+      <div class="stat-value" style="color: var(--gold)">64</div>
+      <div class="stat-sub">จาก 99 แห่ง · 64.6%</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="width:64.6%;background:var(--gold)"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ผ่าน KPI 3 (มารดาหลังคลอด)</div>
+      <div class="stat-value" style="color: var(--purple)">51</div>
+      <div class="stat-sub">จาก 99 แห่ง · 51.5%</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="width:51.5%;background:var(--purple)"></div></div>
+    </div>
+  </div>
+
+  <div class="kpi-overview">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div>
+          <div class="kpi-num-badge" style="background:#1a3d4a;color:#58a6ff">1</div>
+        </div>
+        <div class="kpi-title">ร้อยละผู้ป่วยนอกที่ได้รับการรักษาด้วยแพทย์แผนไทย<br><strong style="color:var(--text)">เกณฑ์ ≥ 40%</strong></div>
+      </div>
+      <div class="kpi-big" style="color:var(--blue)">66.7%</div>
+      <div class="kpi-detail">66 จาก 99 แห่ง ผ่านเกณฑ์</div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-label"><span>ไม่ผ่าน 33 แห่ง</span><span>ผ่าน 66 แห่ง</span></div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:66.7%;background:var(--blue)"></div></div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div>
+          <div class="kpi-num-badge" style="background:#3d2e0a;color:#d29922">2</div>
+        </div>
+        <div class="kpi-title">ร้อยละมูลค่าการใช้ยาสมุนไพรเทียบกับยาทั้งหมด<br><strong style="color:var(--text)">L≥15% / M≥20% / S≥25%</strong></div>
+      </div>
+      <div class="kpi-big" style="color:var(--gold)">64.6%</div>
+      <div class="kpi-detail">64 จาก 99 แห่ง ผ่านเกณฑ์</div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-label"><span>ไม่ผ่าน 35 แห่ง</span><span>ผ่าน 64 แห่ง</span></div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:64.6%;background:var(--gold)"></div></div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <div>
+          <div class="kpi-num-badge" style="background:#2d1f4a;color:#bc8cff">3</div>
+        </div>
+        <div class="kpi-title">ร้อยละมารดาหลังคลอดที่เข้าถึงบริการแพทย์แผนไทย<br><strong style="color:var(--text)">เกณฑ์ ≥ 30%</strong></div>
+      </div>
+      <div class="kpi-big" style="color:var(--purple)">51.5%</div>
+      <div class="kpi-detail">51 จาก 99 แห่ง ผ่านเกณฑ์</div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-label"><span>ไม่ผ่าน 48 แห่ง</span><span>ผ่าน 51 แห่ง</span></div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:51.5%;background:var(--purple)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP PERFORMERS HIGHLIGHT -->
+  <div class="section-header">
+    <div>
+      <div class="section-title">🌟 รพ.สต. ผลงานเด่นแต่ละ KPI</div>
+      <div class="section-sub">อันดับ 1 ของแต่ละตัวชี้วัด</div>
+    </div>
+  </div>
+
+  <div class="top-grid" id="top-performers"></div>
+
+  <!-- PASS ALL 3 -->
+  <div class="section-header" style="margin-top:8px">
+    <div>
+      <div class="section-title">✅ รพ.สต. ที่ผ่านครบทั้ง 3 KPI</div>
+      <div class="section-sub" id="pass-all-count"></div>
+    </div>
+  </div>
+  <div id="pass-all-list" class="ranking-list"></div>
+
+</div>
+
+<!-- PAGE: RANKING -->
+<div class="main page" id="page-ranking">
+  <div class="filter-bar">
+    <label>กรองขนาด:</label>
+    <select class="filter-select" id="rank-size-filter" onchange="renderRanking()">
+      <option value="">ทุกขนาด</option>
+      <option value="L">L (ใหญ่)</option>
+      <option value="M">M (กลาง)</option>
+      <option value="S">S (เล็ก)</option>
+    </select>
+    <label>แสดง KPI:</label>
+    <select class="filter-select" id="rank-kpi-filter" onchange="renderRanking()">
+      <option value="kpi1">KPI 1 · การรับบริการแพทย์แผนไทย</option>
+      <option value="kpi2">KPI 2 · มูลค่าสมุนไพร</option>
+      <option value="kpi3">KPI 3 · มารดาหลังคลอด</option>
+    </select>
+    <label>จำนวน:</label>
+    <select class="filter-select" id="rank-top-n" onchange="renderRanking()">
+      <option value="10">Top 10</option>
+      <option value="20">Top 20</option>
+      <option value="30">Top 30</option>
+      <option value="999">ทั้งหมด</option>
+    </select>
+  </div>
+  <div id="ranking-content"></div>
+</div>
+
+<!-- PAGE: TABLE -->
+<div class="main page" id="page-table">
+  <div class="filter-bar">
+    <input type="text" class="search-box" id="search-box" placeholder="🔍 ค้นหาชื่อ รพ.สต. หรือรหัส..." oninput="renderTable()">
+    <label>ขนาด:</label>
+    <select class="filter-select" id="size-filter" onchange="renderTable()">
+      <option value="">ทั้งหมด</option>
+      <option value="L">L</option>
+      <option value="M">M</option>
+      <option value="S">S</option>
+    </select>
+    <label>KPI 1:</label>
+    <select class="filter-select" id="kpi1-filter" onchange="renderTable()">
+      <option value="">ทั้งหมด</option>
+      <option value="pass">ผ่าน</option>
+      <option value="fail">ไม่ผ่าน</option>
+    </select>
+    <label>KPI 2:</label>
+    <select class="filter-select" id="kpi2-filter" onchange="renderTable()">
+      <option value="">ทั้งหมด</option>
+      <option value="pass">ผ่าน</option>
+      <option value="fail">ไม่ผ่าน</option>
+    </select>
+    <label>KPI 3:</label>
+    <select class="filter-select" id="kpi3-filter" onchange="renderTable()">
+      <option value="">ทั้งหมด</option>
+      <option value="pass">ผ่าน</option>
+      <option value="fail">ไม่ผ่าน</option>
+    </select>
+    <button class="reset-btn" onclick="resetFilters()">↺ รีเซ็ต</button>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header-bar">
+      <div class="table-title">รายชื่อ รพ.สต. ทั้งหมด</div>
+      <div class="count-badge" id="row-count">99 แห่ง</div>
+      <div class="sort-hint">คลิกที่หัวตาราง เพื่อเรียงลำดับ · คลิกที่แถว เพื่อดูรายละเอียด</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('code')" class="sorted">รหัส <span class="sort-arrow">↑</span></th>
+            <th onclick="sortTable('name')">ชื่อ รพ.สต. <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('size')">ขนาด <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi1_pct')">KPI 1 (%) <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi1_pass')">ผล 1 <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi2_pct')">KPI 2 (%) <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi2_pass')">ผล 2 <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi3_pct')">KPI 3 (%) <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('kpi3_pass')">ผล 3 <span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('passCount')">รวมผ่าน <span class="sort-arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <div id="detail-content"></div>
+</div>
+
+<script>
+const DATA = [{"code":"09144","name":"รพ.สต.วัดประดู่","size":"L","opd":4008,"ttm":2891,"kpi1_pct":72.13,"kpi1_pass":true,"herb_val":113030.5,"total_val":704192.82,"kpi2_pct":16.05,"kpi2_pass":true,"postnatal_all":30,"postnatal_ttm":7,"kpi3_pct":23.33,"kpi3_pass":false},{"code":"09145","name":"รพ.สต.บ้านใหม่พัฒนา","size":"M","opd":2384,"ttm":1212,"kpi1_pct":50.84,"kpi1_pass":true,"herb_val":112782.3,"total_val":517924.3,"kpi2_pct":21.78,"kpi2_pass":true,"postnatal_all":19,"postnatal_ttm":4,"kpi3_pct":21.05,"kpi3_pass":false},{"code":"09148","name":"รพ.สต.บางใบไม้","size":"S","opd":3354,"ttm":1320,"kpi1_pct":39.36,"kpi1_pass":false,"herb_val":73509.5,"total_val":358343.95,"kpi2_pct":20.51,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":12,"kpi3_pct":133.33,"kpi3_pass":true},{"code":"09151","name":"รพ.สต.คลองน้อย","size":"M","opd":2320,"ttm":1227,"kpi1_pct":52.89,"kpi1_pass":true,"herb_val":40719.5,"total_val":346302.8,"kpi2_pct":11.76,"kpi2_pass":false,"postnatal_all":10,"postnatal_ttm":2,"kpi3_pct":20.0,"kpi3_pass":false},{"code":"09152","name":"รพ.สต.บางไทร","size":"S","opd":1618,"ttm":1569,"kpi1_pct":96.97,"kpi1_pass":true,"herb_val":190017,"total_val":198306.91,"kpi2_pct":95.82,"kpi2_pass":true,"postnatal_all":3,"postnatal_ttm":1,"kpi3_pct":33.33,"kpi3_pass":true},{"code":"09153","name":"รพ.สต.บางโพธิ์","size":"S","opd":1865,"ttm":1005,"kpi1_pct":53.89,"kpi1_pass":true,"herb_val":48757.65,"total_val":170632.25,"kpi2_pct":28.57,"kpi2_pass":true,"postnatal_all":3,"postnatal_ttm":2,"kpi3_pct":66.67,"kpi3_pass":true},{"code":"09154","name":"รพ.สต.บางกุ้ง","size":"L","opd":2187,"ttm":359,"kpi1_pct":16.42,"kpi1_pass":false,"herb_val":32373.25,"total_val":452297.75,"kpi2_pct":7.16,"kpi2_pass":false,"postnatal_all":36,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09155","name":"รพ.สต.คลองฉนาก","size":"M","opd":2998,"ttm":1847,"kpi1_pct":61.61,"kpi1_pass":true,"herb_val":110485.5,"total_val":395980.87,"kpi2_pct":27.9,"kpi2_pass":true,"postnatal_all":22,"postnatal_ttm":5,"kpi3_pct":22.73,"kpi3_pass":false},{"code":"09156","name":"รพ.สต.ท่าทองใหม่","size":"L","opd":8540,"ttm":2509,"kpi1_pct":29.38,"kpi1_pass":false,"herb_val":38925,"total_val":543547.28,"kpi2_pct":7.16,"kpi2_pass":false,"postnatal_all":54,"postnatal_ttm":10,"kpi3_pct":18.52,"kpi3_pass":false},{"code":"09158","name":"รพ.สต.ท่าทอง","size":"S","opd":4045,"ttm":1663,"kpi1_pct":41.11,"kpi1_pass":true,"herb_val":55662,"total_val":517374,"kpi2_pct":10.76,"kpi2_pass":false,"postnatal_all":2,"postnatal_ttm":3,"kpi3_pct":150,"kpi3_pass":true},{"code":"09159","name":"รพ.สต.ทุ่งกง","size":"M","opd":3741,"ttm":1046,"kpi1_pct":27.96,"kpi1_pass":false,"herb_val":46560.51,"total_val":279985.33,"kpi2_pct":16.63,"kpi2_pass":false,"postnatal_all":16,"postnatal_ttm":5,"kpi3_pct":31.25,"kpi3_pass":true},{"code":"09160","name":"รพ.สต.กรูด","size":"L","opd":6863,"ttm":2158,"kpi1_pct":31.44,"kpi1_pass":false,"herb_val":30514,"total_val":458357.72,"kpi2_pct":6.66,"kpi2_pass":false,"postnatal_all":25,"postnatal_ttm":3,"kpi3_pct":12,"kpi3_pass":false},{"code":"09162","name":"รพ.สต.บ้านกงตาก","size":"M","opd":3445,"ttm":1000,"kpi1_pct":29.03,"kpi1_pass":false,"herb_val":30440,"total_val":370402.65,"kpi2_pct":8.22,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09163","name":"รพ.สต.พลายวาส","size":"M","opd":4459,"ttm":1753,"kpi1_pct":39.31,"kpi1_pass":false,"herb_val":82621,"total_val":695946,"kpi2_pct":11.87,"kpi2_pass":false,"postnatal_all":11,"postnatal_ttm":2,"kpi3_pct":18.18,"kpi3_pass":false},{"code":"09164","name":"รพ.สต.บ้านวังไทร ต.ป่าร่อน","size":"M","opd":4727,"ttm":3310,"kpi1_pct":70.02,"kpi1_pass":true,"herb_val":76340.25,"total_val":425943.75,"kpi2_pct":17.92,"kpi2_pass":false,"postnatal_all":25,"postnatal_ttm":11,"kpi3_pct":44,"kpi3_pass":true},{"code":"09165","name":"รพ.สต.ป่าร่อน","size":"S","opd":2402,"ttm":183,"kpi1_pct":7.62,"kpi1_pass":false,"herb_val":12494.58,"total_val":332500.58,"kpi2_pct":3.76,"kpi2_pass":false,"postnatal_all":6,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09166","name":"รพ.สต.ตะเคียนทอง","size":"M","opd":4276,"ttm":2237,"kpi1_pct":52.32,"kpi1_pass":true,"herb_val":74101,"total_val":480087.62,"kpi2_pct":15.43,"kpi2_pass":false,"postnatal_all":15,"postnatal_ttm":3,"kpi3_pct":20,"kpi3_pass":false},{"code":"09167","name":"รพ.สต.ช้างขวา","size":"M","opd":4825,"ttm":5059,"kpi1_pct":104.85,"kpi1_pass":true,"herb_val":214814,"total_val":539323,"kpi2_pct":39.83,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":3,"kpi3_pct":33.33,"kpi3_pass":true},{"code":"09168","name":"รพ.สต.บ้านหัวหมากล่าง","size":"M","opd":3762,"ttm":1030,"kpi1_pct":27.38,"kpi1_pass":false,"herb_val":42999.5,"total_val":355681,"kpi2_pct":12.09,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":1,"kpi3_pct":11.11,"kpi3_pass":false},{"code":"09169","name":"รพ.สต.ท่าอุแท","size":"M","opd":4710,"ttm":2405,"kpi1_pct":51.06,"kpi1_pass":true,"herb_val":57150.5,"total_val":305068.32,"kpi2_pct":18.73,"kpi2_pass":false,"postnatal_all":12,"postnatal_ttm":9,"kpi3_pct":75,"kpi3_pass":true},{"code":"09170","name":"รพ.สต.บ้านตัวอย่าง ตำบลท่าอุแท","size":"M","opd":5034,"ttm":1910,"kpi1_pct":37.94,"kpi1_pass":false,"herb_val":114380.9,"total_val":653633.45,"kpi2_pct":17.5,"kpi2_pass":false,"postnatal_all":12,"postnatal_ttm":10,"kpi3_pct":83.33,"kpi3_pass":true},{"code":"09171","name":"รพ.สต.ทุ่งรัง","size":"M","opd":3368,"ttm":699,"kpi1_pct":20.75,"kpi1_pass":false,"herb_val":44450,"total_val":328301,"kpi2_pct":13.54,"kpi2_pass":false,"postnatal_all":5,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09176","name":"รพ.สต.บ้านศรีไชยคราม","size":"S","opd":1310,"ttm":295,"kpi1_pct":22.52,"kpi1_pass":false,"herb_val":12184,"total_val":104530.7,"kpi2_pct":11.66,"kpi2_pass":false,"postnatal_all":1,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09177","name":"รพ.สต.บ้านใน ตำบลปากแพรก","size":"M","opd":3337,"ttm":2435,"kpi1_pct":72.97,"kpi1_pass":true,"herb_val":52868.5,"total_val":182196.34,"kpi2_pct":29.02,"kpi2_pass":true,"postnatal_all":19,"postnatal_ttm":19,"kpi3_pct":100,"kpi3_pass":true},{"code":"09178","name":"รพ.สต.ปากแพรก","size":"M","opd":5218,"ttm":2292,"kpi1_pct":43.92,"kpi1_pass":true,"herb_val":53880,"total_val":174949.5,"kpi2_pct":30.8,"kpi2_pass":true,"postnatal_all":10,"postnatal_ttm":6,"kpi3_pct":60,"kpi3_pass":true},{"code":"09193","name":"รพ.สต.พุมเรียง","size":"M","opd":3453,"ttm":2532,"kpi1_pct":73.33,"kpi1_pass":true,"herb_val":49036,"total_val":849396.16,"kpi2_pct":5.77,"kpi2_pass":false,"postnatal_all":28,"postnatal_ttm":5,"kpi3_pct":17.86,"kpi3_pass":false},{"code":"09194","name":"รพ.สต.เลม็ด","size":"M","opd":2068,"ttm":1001,"kpi1_pct":48.4,"kpi1_pass":true,"herb_val":25988,"total_val":127223.7,"kpi2_pct":20.43,"kpi2_pass":true,"postnatal_all":16,"postnatal_ttm":11,"kpi3_pct":68.75,"kpi3_pass":true},{"code":"09195","name":"รพ.สต.เวียง","size":"M","opd":4049,"ttm":2782,"kpi1_pct":68.71,"kpi1_pass":true,"herb_val":67526,"total_val":141408.5,"kpi2_pct":47.75,"kpi2_pass":true,"postnatal_all":10,"postnatal_ttm":13,"kpi3_pct":130,"kpi3_pass":true},{"code":"09196","name":"รพ.สต.ทุ่ง","size":"M","opd":2379,"ttm":998,"kpi1_pct":41.95,"kpi1_pass":true,"herb_val":129618,"total_val":364826.8,"kpi2_pct":35.53,"kpi2_pass":true,"postnatal_all":2,"postnatal_ttm":6,"kpi3_pct":300,"kpi3_pass":true},{"code":"09201","name":"รพ.สต.สมอทอง","size":"M","opd":1807,"ttm":1035,"kpi1_pct":57.28,"kpi1_pass":true,"herb_val":16105.62,"total_val":130316.62,"kpi2_pct":12.36,"kpi2_pass":false,"postnatal_all":13,"postnatal_ttm":21,"kpi3_pct":161.54,"kpi3_pass":true},{"code":"09202","name":"รพ.สต.ประสงค์","size":"M","opd":1299,"ttm":526,"kpi1_pct":40.49,"kpi1_pass":true,"herb_val":15335,"total_val":173278.9,"kpi2_pct":8.85,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":5,"kpi3_pct":55.56,"kpi3_pass":true},{"code":"09203","name":"รพ.สต.บ้านประสงค์","size":"M","opd":899,"ttm":396,"kpi1_pct":44.05,"kpi1_pass":true,"herb_val":4277,"total_val":81184.7,"kpi2_pct":5.27,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09204","name":"รพ.สต.บ้านคลองโสด","size":"M","opd":1545,"ttm":910,"kpi1_pct":58.9,"kpi1_pass":true,"herb_val":9245.47,"total_val":82600.88,"kpi2_pct":11.19,"kpi2_pass":false,"postnatal_all":9,"postnatal_ttm":2,"kpi3_pct":22.22,"kpi3_pass":false},{"code":"09205","name":"รพ.สต.บ้านคลองรอก ตำบลประสงค์","size":"M","opd":1734,"ttm":760,"kpi1_pct":43.83,"kpi1_pass":true,"herb_val":45823.56,"total_val":321113.56,"kpi2_pct":14.27,"kpi2_pass":false,"postnatal_all":22,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09206","name":"รพ.สต.คันธุลี","size":"L","opd":2079,"ttm":889,"kpi1_pct":42.76,"kpi1_pass":true,"herb_val":42159,"total_val":266961.9,"kpi2_pct":15.79,"kpi2_pass":true,"postnatal_all":14,"postnatal_ttm":3,"kpi3_pct":21.43,"kpi3_pass":false},{"code":"09207","name":"รพ.สต.วัง","size":"S","opd":816,"ttm":296,"kpi1_pct":36.27,"kpi1_pass":false,"herb_val":15282,"total_val":113826.02,"kpi2_pct":13.43,"kpi2_pass":false,"postnatal_all":0,"postnatal_ttm":0,"kpi3_pct":100,"kpi3_pass":true},{"code":"09208","name":"รพ.สต.บ้านปากกิ่ว ตำบลวัง","size":"S","opd":1048,"ttm":479,"kpi1_pct":45.71,"kpi1_pass":true,"herb_val":16101,"total_val":68698.6,"kpi2_pct":23.44,"kpi2_pass":false,"postnatal_all":0,"postnatal_ttm":0,"kpi3_pct":100,"kpi3_pass":true},{"code":"09209","name":"รพ.สต.คลองพา","size":"M","opd":590,"ttm":233,"kpi1_pct":39.49,"kpi1_pass":false,"herb_val":8715,"total_val":44701.02,"kpi2_pct":19.5,"kpi2_pass":false,"postnatal_all":5,"postnatal_ttm":1,"kpi3_pct":20,"kpi3_pass":false},{"code":"09210","name":"รพ.สต.บ้านสัมปัง ตำบลคลองพา","size":"S","opd":1570,"ttm":550,"kpi1_pct":35.03,"kpi1_pass":false,"herb_val":32471,"total_val":185125.75,"kpi2_pct":17.54,"kpi2_pass":false,"postnatal_all":7,"postnatal_ttm":2,"kpi3_pct":28.57,"kpi3_pass":false},{"code":"09211","name":"รพ.สต.บ้านท่าไท","size":"S","opd":642,"ttm":328,"kpi1_pct":51.09,"kpi1_pass":true,"herb_val":18771,"total_val":104053.1,"kpi2_pct":18.04,"kpi2_pass":false,"postnatal_all":4,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09215","name":"รพ.สต.ท่ากระดาน","size":"M","opd":2227,"ttm":1146,"kpi1_pct":51.46,"kpi1_pass":true,"herb_val":46294.9,"total_val":143392.9,"kpi2_pct":32.29,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":5,"kpi3_pct":55.56,"kpi3_pass":true},{"code":"09216","name":"รพ.สต.ย่านยาว","size":"S","opd":1926,"ttm":959,"kpi1_pct":49.79,"kpi1_pass":true,"herb_val":45550,"total_val":214419.76,"kpi2_pct":21.24,"kpi2_pass":false,"postnatal_all":4,"postnatal_ttm":2,"kpi3_pct":50,"kpi3_pass":true},{"code":"09217","name":"รพ.สต.ย่านมะปราง ตำบลย่านยาว","size":"M","opd":1720,"ttm":1017,"kpi1_pct":59.13,"kpi1_pass":true,"herb_val":17509.75,"total_val":108062.1,"kpi2_pct":16.2,"kpi2_pass":false,"postnatal_all":7,"postnatal_ttm":1,"kpi3_pct":14.29,"kpi3_pass":false},{"code":"09218","name":"รพ.สต.ถ้ำสิงขร","size":"M","opd":3908,"ttm":3139,"kpi1_pct":80.32,"kpi1_pass":true,"herb_val":75690.25,"total_val":166894.41,"kpi2_pct":45.35,"kpi2_pass":true,"postnatal_all":7,"postnatal_ttm":7,"kpi3_pct":100,"kpi3_pass":true},{"code":"09220","name":"รพ.สต.วังขุม ตำบลเขาวง","size":"S","opd":752,"ttm":447,"kpi1_pct":59.44,"kpi1_pass":true,"herb_val":41535.7,"total_val":74099.95,"kpi2_pct":56.05,"kpi2_pass":true,"postnatal_all":0,"postnatal_ttm":1,"kpi3_pct":200,"kpi3_pass":true},{"code":"09221","name":"รพ.สต.บ้านปากน้ำ ตำบลพระแสง","size":"S","opd":1620,"ttm":1319,"kpi1_pct":81.42,"kpi1_pass":true,"herb_val":43770.45,"total_val":58545.17,"kpi2_pct":74.76,"kpi2_pass":true,"postnatal_all":2,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09224","name":"รพ.สต.เขาพัง","size":"S","opd":2974,"ttm":2676,"kpi1_pct":89.98,"kpi1_pass":true,"herb_val":108084.5,"total_val":174509.77,"kpi2_pct":61.94,"kpi2_pass":true,"postnatal_all":5,"postnatal_ttm":2,"kpi3_pct":40,"kpi3_pass":true},{"code":"09226","name":"รพ.สต.อำเภอพนม","size":"M","opd":1683,"ttm":719,"kpi1_pct":42.72,"kpi1_pass":true,"herb_val":35960.8,"total_val":57781.61,"kpi2_pct":62.24,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":1,"kpi3_pct":11.11,"kpi3_pass":false},{"code":"09227","name":"รพ.สต.บางสาน ตำบลพนม","size":"S","opd":3492,"ttm":1724,"kpi1_pct":49.37,"kpi1_pass":true,"herb_val":91338.5,"total_val":131977.2,"kpi2_pct":69.21,"kpi2_pass":true,"postnatal_all":4,"postnatal_ttm":3,"kpi3_pct":75,"kpi3_pass":true},{"code":"09229","name":"รพ.สต.บ้านเขานาใน ตำบลต้นยวน","size":"M","opd":3086,"ttm":1389,"kpi1_pct":45.01,"kpi1_pass":true,"herb_val":65598,"total_val":124140.3,"kpi2_pct":52.84,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":5,"kpi3_pct":55.56,"kpi3_pass":true},{"code":"09230","name":"รพ.สต.บ้านสองพี่น้อง","size":"S","opd":1961,"ttm":514,"kpi1_pct":26.21,"kpi1_pass":false,"herb_val":71817,"total_val":147506.61,"kpi2_pct":48.69,"kpi2_pass":true,"postnatal_all":5,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09231","name":"รพ.สต.คลองศก","size":"M","opd":3785,"ttm":2969,"kpi1_pct":78.44,"kpi1_pass":true,"herb_val":128994.5,"total_val":251158,"kpi2_pct":51.36,"kpi2_pass":true,"postnatal_all":11,"postnatal_ttm":8,"kpi3_pct":72.73,"kpi3_pass":true},{"code":"09233","name":"รพ.สต.คลองชะอุ่น","size":"M","opd":4019,"ttm":2150,"kpi1_pct":53.5,"kpi1_pass":true,"herb_val":281521,"total_val":376061.25,"kpi2_pct":74.86,"kpi2_pass":true,"postnatal_all":18,"postnatal_ttm":9,"kpi3_pct":50,"kpi3_pass":true},{"code":"09235","name":"รพ.สต.ท่าเคย","size":"M","opd":883,"ttm":462,"kpi1_pct":52.32,"kpi1_pass":true,"herb_val":92041.7,"total_val":128453.08,"kpi2_pct":71.65,"kpi2_pass":true,"postnatal_all":13,"postnatal_ttm":4,"kpi3_pct":30.77,"kpi3_pass":true},{"code":"09236","name":"รพ.สต.คลองไทร","size":"M","opd":2977,"ttm":1344,"kpi1_pct":45.15,"kpi1_pass":true,"herb_val":68905,"total_val":177304.5,"kpi2_pct":38.86,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":8,"kpi3_pct":88.89,"kpi3_pass":true},{"code":"09237","name":"รพ.สต.เขาถ่าน","size":"M","opd":1129,"ttm":594,"kpi1_pct":52.61,"kpi1_pass":true,"herb_val":25037.66,"total_val":36969.36,"kpi2_pct":67.73,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":7,"kpi3_pct":77.78,"kpi3_pass":true},{"code":"09238","name":"รพ.สต.เสวียด","size":"M","opd":1884,"ttm":774,"kpi1_pct":41.08,"kpi1_pass":true,"herb_val":17729,"total_val":44342.05,"kpi2_pct":39.98,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":1,"kpi3_pct":11.11,"kpi3_pass":false},{"code":"09239","name":"รพ.สต.ปากฉลุย","size":"M","opd":1742,"ttm":810,"kpi1_pct":46.5,"kpi1_pass":true,"herb_val":21687,"total_val":60867.25,"kpi2_pct":35.63,"kpi2_pass":true,"postnatal_all":13,"postnatal_ttm":9,"kpi3_pct":69.23,"kpi3_pass":true},{"code":"09240","name":"รพ.สต.พรุพี","size":"S","opd":1374,"ttm":482,"kpi1_pct":35.08,"kpi1_pass":false,"herb_val":13870.25,"total_val":77138.1,"kpi2_pct":17.98,"kpi2_pass":false,"postnatal_all":5,"postnatal_ttm":3,"kpi3_pct":60,"kpi3_pass":true},{"code":"09241","name":"รพ.สต.บ้านช่องช้าง ตำบลพรุพลี","size":"S","opd":2057,"ttm":899,"kpi1_pct":43.7,"kpi1_pass":true,"herb_val":33675,"total_val":93043,"kpi2_pct":36.19,"kpi2_pass":true,"postnatal_all":3,"postnatal_ttm":1,"kpi3_pct":33.33,"kpi3_pass":true},{"code":"09242","name":"รพ.สต.ทุ่งเตา","size":"S","opd":1023,"ttm":410,"kpi1_pct":40.08,"kpi1_pass":true,"herb_val":11131.6,"total_val":84131.1,"kpi2_pct":13.23,"kpi2_pass":false,"postnatal_all":4,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09243","name":"รพ.สต.บ้านทุ่งในไร่","size":"S","opd":1532,"ttm":834,"kpi1_pct":54.44,"kpi1_pass":true,"herb_val":16893,"total_val":68149.25,"kpi2_pct":24.79,"kpi2_pass":false,"postnatal_all":1,"postnatal_ttm":2,"kpi3_pct":200,"kpi3_pass":true},{"code":"09244","name":"รพ.สต.บ้านปลายน้ำ ตำบลลำพูน","size":"M","opd":3154,"ttm":1221,"kpi1_pct":38.71,"kpi1_pass":false,"herb_val":26662.5,"total_val":115544.5,"kpi2_pct":23.08,"kpi2_pass":true,"postnatal_all":15,"postnatal_ttm":4,"kpi3_pct":26.67,"kpi3_pass":false},{"code":"09246","name":"รพ.สต.ท่าชี","size":"M","opd":2890,"ttm":1861,"kpi1_pct":64.39,"kpi1_pass":true,"herb_val":42271.5,"total_val":134961.2,"kpi2_pct":31.32,"kpi2_pass":true,"postnatal_all":13,"postnatal_ttm":6,"kpi3_pct":46.15,"kpi3_pass":true},{"code":"09247","name":"รพ.สต.ควนศรี","size":"M","opd":2208,"ttm":1121,"kpi1_pct":50.77,"kpi1_pass":true,"herb_val":27674.66,"total_val":123493.56,"kpi2_pct":22.41,"kpi2_pass":true,"postnatal_all":14,"postnatal_ttm":3,"kpi3_pct":21.43,"kpi3_pass":false},{"code":"09248","name":"รพ.สต.ควนสุบรรณ","size":"M","opd":2073,"ttm":565,"kpi1_pct":27.26,"kpi1_pass":false,"herb_val":32053.3,"total_val":98013.8,"kpi2_pct":32.7,"kpi2_pass":true,"postnatal_all":12,"postnatal_ttm":1,"kpi3_pct":8.33,"kpi3_pass":false},{"code":"09249","name":"รพ.สต.คลองปราบ ตำบลคลองปราบ","size":"M","opd":2851,"ttm":1358,"kpi1_pct":47.63,"kpi1_pass":true,"herb_val":48287.5,"total_val":148147.9,"kpi2_pct":32.59,"kpi2_pass":true,"postnatal_all":7,"postnatal_ttm":9,"kpi3_pct":128.57,"kpi3_pass":true},{"code":"09250","name":"รพ.สต.บ้านยางอุง","size":"M","opd":2651,"ttm":1404,"kpi1_pct":52.96,"kpi1_pass":true,"herb_val":39469.5,"total_val":127910.6,"kpi2_pct":30.86,"kpi2_pass":true,"postnatal_all":17,"postnatal_ttm":4,"kpi3_pct":23.53,"kpi3_pass":false},{"code":"09251","name":"รพ.สต.ทุ่งเตาใหม่","size":"S","opd":3854,"ttm":974,"kpi1_pct":25.27,"kpi1_pass":false,"herb_val":45540.1,"total_val":162402.99,"kpi2_pct":28.04,"kpi2_pass":true,"postnatal_all":19,"postnatal_ttm":7,"kpi3_pct":36.84,"kpi3_pass":true},{"code":"09252","name":"รพ.สต.เพิ่มพูนทรัพย์","size":"M","opd":1922,"ttm":895,"kpi1_pct":46.57,"kpi1_pass":true,"herb_val":20011,"total_val":99064.95,"kpi2_pct":20.2,"kpi2_pass":true,"postnatal_all":21,"postnatal_ttm":6,"kpi3_pct":28.57,"kpi3_pass":false},{"code":"09261","name":"รพ.สต.บ้านควนกลิ้ง","size":"M","opd":2077,"ttm":768,"kpi1_pct":36.98,"kpi1_pass":false,"herb_val":27105.58,"total_val":129270.78,"kpi2_pct":20.97,"kpi2_pass":true,"postnatal_all":21,"postnatal_ttm":13,"kpi3_pct":61.9,"kpi3_pass":true},{"code":"09273","name":"รพ.สต.บ้านไสขรบ","size":"M","opd":1268,"ttm":574,"kpi1_pct":45.27,"kpi1_pass":true,"herb_val":25261,"total_val":101516,"kpi2_pct":24.88,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09275","name":"รพ.สต.บ้านควนมหาชัย ตำบลสินปุน","size":"M","opd":1543,"ttm":1082,"kpi1_pct":70.12,"kpi1_pass":true,"herb_val":46292,"total_val":111381.5,"kpi2_pct":41.56,"kpi2_pass":true,"postnatal_all":14,"postnatal_ttm":1,"kpi3_pct":7.14,"kpi3_pass":false},{"code":"09276","name":"รพ.สต.บ้านเกาะน้อย","size":"M","opd":1688,"ttm":708,"kpi1_pct":41.94,"kpi1_pass":true,"herb_val":58335,"total_val":113214.8,"kpi2_pct":51.53,"kpi2_pass":true,"postnatal_all":16,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09278","name":"รพ.สต.ไทรขึง","size":"M","opd":2952,"ttm":1087,"kpi1_pct":36.82,"kpi1_pass":false,"herb_val":52483.79,"total_val":140759.24,"kpi2_pct":37.29,"kpi2_pass":true,"postnatal_all":20,"postnatal_ttm":11,"kpi3_pct":55,"kpi3_pass":true},{"code":"09283","name":"รพ.สต.หมู่บ้านป่าไม้พระราชประสงค์ 1","size":"M","opd":2730,"ttm":967,"kpi1_pct":35.42,"kpi1_pass":false,"herb_val":44295,"total_val":94031.5,"kpi2_pct":47.11,"kpi2_pass":true,"postnatal_all":2,"postnatal_ttm":6,"kpi3_pct":300,"kpi3_pass":true},{"code":"09286","name":"รพ.สต.สวนป่าพัฒนา","size":"M","opd":1390,"ttm":860,"kpi1_pct":61.87,"kpi1_pass":true,"herb_val":39637,"total_val":106779.52,"kpi2_pct":37.12,"kpi2_pass":true,"postnatal_all":18,"postnatal_ttm":5,"kpi3_pct":27.78,"kpi3_pass":false},{"code":"09287","name":"รพ.สต.พุนพิน","size":"S","opd":1174,"ttm":536,"kpi1_pct":45.66,"kpi1_pass":true,"herb_val":40732,"total_val":85565,"kpi2_pct":47.6,"kpi2_pass":true,"postnatal_all":8,"postnatal_ttm":4,"kpi3_pct":50,"kpi3_pass":true},{"code":"09288","name":"รพ.สต.ท่าสะท้อน","size":"M","opd":1969,"ttm":627,"kpi1_pct":31.84,"kpi1_pass":false,"herb_val":32857.5,"total_val":143892.01,"kpi2_pct":22.83,"kpi2_pass":true,"postnatal_all":13,"postnatal_ttm":1,"kpi3_pct":7.69,"kpi3_pass":false},{"code":"09289","name":"รพ.สต.ลีเล็ด","size":"M","opd":1604,"ttm":1792,"kpi1_pct":111.72,"kpi1_pass":true,"herb_val":40091.5,"total_val":125655.5,"kpi2_pct":31.91,"kpi2_pass":true,"postnatal_all":3,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09290","name":"รพ.สต.บางมะเดื่อ","size":"M","opd":2999,"ttm":1896,"kpi1_pct":63.22,"kpi1_pass":true,"herb_val":69830,"total_val":172413,"kpi2_pct":40.5,"kpi2_pass":true,"postnatal_all":9,"postnatal_ttm":6,"kpi3_pct":66.67,"kpi3_pass":true},{"code":"09291","name":"รพ.สต.บางเดือน","size":"S","opd":936,"ttm":599,"kpi1_pct":64,"kpi1_pass":true,"herb_val":39547,"total_val":99308.5,"kpi2_pct":39.82,"kpi2_pass":true,"postnatal_all":5,"postnatal_ttm":4,"kpi3_pct":80,"kpi3_pass":true},{"code":"09292","name":"รพ.สต.ท่าโรงช้าง","size":"M","opd":949,"ttm":658,"kpi1_pct":69.34,"kpi1_pass":true,"herb_val":48376,"total_val":137071,"kpi2_pct":35.29,"kpi2_pass":true,"postnatal_all":4,"postnatal_ttm":2,"kpi3_pct":50,"kpi3_pass":true},{"code":"09293","name":"รพ.สต.กรูด","size":"M","opd":2324,"ttm":870,"kpi1_pct":37.44,"kpi1_pass":false,"herb_val":32447,"total_val":114816.19,"kpi2_pct":28.26,"kpi2_pass":true,"postnatal_all":10,"postnatal_ttm":2,"kpi3_pct":20,"kpi3_pass":false},{"code":"09294","name":"รพ.สต.บางงอน","size":"M","opd":2645,"ttm":1024,"kpi1_pct":38.71,"kpi1_pass":false,"herb_val":60480,"total_val":226903.5,"kpi2_pct":26.65,"kpi2_pass":true,"postnatal_all":13,"postnatal_ttm":13,"kpi3_pct":100,"kpi3_pass":true},{"code":"09295","name":"รพ.สต.ศรีวิชัย","size":"S","opd":3137,"ttm":1489,"kpi1_pct":47.47,"kpi1_pass":true,"herb_val":128523,"total_val":298915.31,"kpi2_pct":43,"kpi2_pass":true,"postnatal_all":1,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09296","name":"รพ.สต.น้ำรอบ","size":"M","opd":1414,"ttm":800,"kpi1_pct":56.58,"kpi1_pass":true,"herb_val":24934.7,"total_val":74723.6,"kpi2_pct":33.37,"kpi2_pass":true,"postnatal_all":4,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09297","name":"รพ.สต.มะลวน","size":"S","opd":1190,"ttm":54,"kpi1_pct":4.54,"kpi1_pass":false,"herb_val":3850,"total_val":41342.78,"kpi2_pct":9.31,"kpi2_pass":false,"postnatal_all":5,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09298","name":"รพ.สต.บ้านห้วยกรวด","size":"S","opd":1575,"ttm":468,"kpi1_pct":29.71,"kpi1_pass":false,"herb_val":17084.92,"total_val":68028.08,"kpi2_pct":25.11,"kpi2_pass":true,"postnatal_all":8,"postnatal_ttm":7,"kpi3_pct":87.5,"kpi3_pass":true},{"code":"09299","name":"รพ.สต.หัวเตย","size":"S","opd":565,"ttm":203,"kpi1_pct":35.93,"kpi1_pass":false,"herb_val":14504.6,"total_val":31210.33,"kpi2_pct":46.47,"kpi2_pass":true,"postnatal_all":2,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09300","name":"รพ.สต.หนองไทร","size":"M","opd":2162,"ttm":1006,"kpi1_pct":46.53,"kpi1_pass":true,"herb_val":26654,"total_val":90628.78,"kpi2_pct":29.41,"kpi2_pass":true,"postnatal_all":14,"postnatal_ttm":12,"kpi3_pct":85.71,"kpi3_pass":true},{"code":"09301","name":"รพ.สต.เขาหัวควาย","size":"M","opd":1237,"ttm":484,"kpi1_pct":39.13,"kpi1_pass":false,"herb_val":23060.5,"total_val":68853,"kpi2_pct":33.49,"kpi2_pass":true,"postnatal_all":8,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"09302","name":"รพ.สต.ตะปาน","size":"M","opd":2437,"ttm":650,"kpi1_pct":26.67,"kpi1_pass":false,"herb_val":26379,"total_val":107124,"kpi2_pct":24.62,"kpi2_pass":true,"postnatal_all":15,"postnatal_ttm":8,"kpi3_pct":53.33,"kpi3_pass":true},{"code":"09303","name":"รพ.สต.ชัยบุรี","size":"M","opd":1818,"ttm":825,"kpi1_pct":45.38,"kpi1_pass":true,"herb_val":27363.75,"total_val":64964.36,"kpi2_pct":42.12,"kpi2_pass":true,"postnatal_all":11,"postnatal_ttm":3,"kpi3_pct":27.27,"kpi3_pass":false},{"code":"09305","name":"รพ.สต.คลองน้อย","size":"M","opd":2846,"ttm":1399,"kpi1_pct":49.16,"kpi1_pass":true,"herb_val":46573.5,"total_val":180319.58,"kpi2_pct":25.83,"kpi2_pass":true,"postnatal_all":20,"postnatal_ttm":15,"kpi3_pct":75,"kpi3_pass":true},{"code":"14088","name":"รพ.สต.บ้านเกาะนกเภา ตำบลดอนสัก","size":"S","opd":156,"ttm":20,"kpi1_pct":12.82,"kpi1_pass":false,"herb_val":1440,"total_val":6970,"kpi2_pct":20.66,"kpi2_pass":false,"postnatal_all":0,"postnatal_ttm":0,"kpi3_pct":100,"kpi3_pass":true},{"code":"14204","name":"รพ.สต.บ้านบางรูป ตำบลสินเจริญ","size":"S","opd":615,"ttm":152,"kpi1_pct":24.72,"kpi1_pass":false,"herb_val":8238,"total_val":32008,"kpi2_pct":25.74,"kpi2_pass":true,"postnatal_all":1,"postnatal_ttm":0,"kpi3_pct":0,"kpi3_pass":false},{"code":"25021","name":"รพ.สต.ควนพน","size":"S","opd":1635,"ttm":1184,"kpi1_pct":72.42,"kpi1_pass":true,"herb_val":80941.5,"total_val":116428.5,"kpi2_pct":69.52,"kpi2_pass":true,"postnatal_all":5,"postnatal_ttm":1,"kpi3_pct":20,"kpi3_pass":false},{"code":"77563","name":"รพ.สต.บ้านยางโพรง","size":"M","opd":2031,"ttm":3781,"kpi1_pct":186.16,"kpi1_pass":true,"herb_val":66354.2,"total_val":302308.43,"kpi2_pct":21.95,"kpi2_pass":true,"postnatal_all":18,"postnatal_ttm":15,"kpi3_pct":83.33,"kpi3_pass":true}];
+
+// Add passCount
+DATA.forEach(d => {
+  d.passCount = (d.kpi1_pass?1:0) + (d.kpi2_pass?1:0) + (d.kpi3_pass?1:0);
+});
+
+let sortCol = 'code', sortAsc = true;
+let currentPage = 'overview';
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.target.classList.add('active');
+  currentPage = p;
+  if (p === 'ranking') renderRanking();
+  if (p === 'table') renderTable();
+}
+
+function passBadge(pass) {
+  return pass
+    ? '<span class="pass-badge pass">✓ ผ่าน</span>'
+    : '<span class="pass-badge fail">✗ ไม่ผ่าน</span>';
+}
+
+function pctColor(pct, kpi) {
+  const thresholds = {kpi1:40, kpi2_L:15, kpi2_M:20, kpi2_S:25, kpi3:30};
+  if (pct >= 100) return 'pct-green';
+  if (kpi==='kpi1' && pct >= 40) return 'pct-green';
+  if (kpi==='kpi2' && pct >= 15) return 'pct-green';
+  if (kpi==='kpi3' && pct >= 30) return 'pct-green';
+  if (pct >= 20) return 'pct-gold';
+  return 'pct-red';
+}
+
+// RENDER OVERVIEW
+function renderOverview() {
+  // Top performers
+  const tp = document.getElementById('top-performers');
+  const top1 = [...DATA].sort((a,b)=>b.kpi1_pct-a.kpi1_pct)[0];
+  const top2 = [...DATA].sort((a,b)=>b.kpi2_pct-a.kpi2_pct)[0];
+  const top3 = [...DATA].sort((a,b)=>b.kpi3_pct-a.kpi3_pct)[0];
+  const tops = [
+    {d:top1, label:'KPI 1 · การรับบริการ', pct:top1.kpi1_pct, color:'var(--blue)', sub:`${top1.ttm.toLocaleString()} ครั้ง / ${top1.opd.toLocaleString()} ครั้ง`},
+    {d:top2, label:'KPI 2 · มูลค่าสมุนไพร', pct:top2.kpi2_pct, color:'var(--gold)', sub:`${(top2.herb_val/1000).toFixed(1)}K / ${(top2.total_val/1000).toFixed(1)}K บาท`},
+    {d:top3, label:'KPI 3 · มารดาหลังคลอด', pct:top3.kpi3_pct, color:'var(--purple)', sub:`${top3.postnatal_ttm} / ${top3.postnatal_all} ราย`},
+  ];
+  tp.innerHTML = tops.map(({d,label,pct,color,sub}) => `
+    <div class="top-card" onclick="openDetail('${d.code}')">
+      <div class="top-card-label">${label}</div>
+      <div class="top-card-name">${d.name}</div>
+      <div class="top-card-pct" style="color:${color}">${pct.toFixed(1)}%</div>
+      <div class="top-card-sub">${sub}</div>
+    </div>
+  `).join('');
+
+  // Pass all 3
+  const passAll = DATA.filter(d=>d.passCount===3);
+  document.getElementById('pass-all-count').textContent = `${passAll.length} แห่ง จาก ${DATA.length} แห่ง`;
+  const el = document.getElementById('pass-all-list');
+  el.innerHTML = passAll.map(d => `
+    <div class="rank-item" onclick="openDetail('${d.code}')">
+      <span class="size-badge size-${d.size}">${d.size}</span>
+      <div class="rank-name">${d.name}</div>
+      <span class="pass-badge pass" style="font-size:11px">KPI1: ${d.kpi1_pct.toFixed(1)}%</span>
+      <span class="pass-badge pass" style="font-size:11px">KPI2: ${d.kpi2_pct.toFixed(1)}%</span>
+      <span class="pass-badge pass" style="font-size:11px">KPI3: ${d.kpi3_pct.toFixed(1)}%</span>
+    </div>
+  `).join('');
+}
+
+// RENDER RANKING
+function renderRanking() {
+  const sizeF = document.getElementById('rank-size-filter').value;
+  const kpiF = document.getElementById('rank-kpi-filter').value;
+  const topN = parseInt(document.getElementById('rank-top-n').value);
+
+  let filtered = sizeF ? DATA.filter(d=>d.size===sizeF) : [...DATA];
+
+  const kpiMap = {
+    kpi1: {pct:'kpi1_pct', pass:'kpi1_pass', label:'การรับบริการแพทย์แผนไทย', thresh:'≥ 40%', color:'#58a6ff'},
+    kpi2: {pct:'kpi2_pct', pass:'kpi2_pass', label:'มูลค่าสมุนไพร (L≥15%/M≥20%/S≥25%)', thresh:'ตามขนาด', color:'#d29922'},
+    kpi3: {pct:'kpi3_pct', pass:'kpi3_pass', label:'มารดาหลังคลอดแพทย์แผนไทย', thresh:'≥ 30%', color:'#bc8cff'},
+  };
+  const kpi = kpiMap[kpiF];
+  filtered.sort((a,b)=>b[kpi.pct]-a[kpi.pct]);
+  const top = filtered.slice(0, topN);
+  const maxVal = top[0]?.[kpi.pct] || 100;
+
+  const passCount = filtered.filter(d=>d[kpi.pass]).length;
+
+  const el = document.getElementById('ranking-content');
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <div class="section-title" style="color:${kpi.color}">📊 ${kpi.label}</div>
+        <div class="section-sub">เกณฑ์: ${kpi.thresh} · ผ่าน ${passCount}/${filtered.length} แห่ง ${sizeF?'(ขนาด '+sizeF+')':''}</div>
+      </div>
+    </div>
+    <div class="ranking-list">
+      ${top.map((d,i) => {
+        const rankClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+        const barW = Math.min(100, (d[kpi.pct]/maxVal)*100);
+        return `
+          <div class="rank-item" onclick="openDetail('${d.code}')">
+            <div class="rank-num ${rankClass}">${i+1}</div>
+            <div>
+              <div class="rank-name">${d.name}</div>
+              <div style="font-size:11px;color:var(--text-dim)">${d.code} · <span class="size-badge size-${d.size}" style="padding:1px 5px;font-size:10px">${d.size}</span></div>
+            </div>
+            <div class="rank-bar-wrap">
+              <div class="rank-bar"><div class="rank-bar-fill" style="width:${barW}%;background:${kpi.color}"></div></div>
+            </div>
+            <div class="rank-pct" style="color:${kpi.color}">${d[kpi.pct].toFixed(1)}%</div>
+            ${passBadge(d[kpi.pass])}
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// RENDER TABLE
+function renderTable() {
+  const q = document.getElementById('search-box').value.toLowerCase();
+  const sf = document.getElementById('size-filter').value;
+  const k1f = document.getElementById('kpi1-filter').value;
+  const k2f = document.getElementById('kpi2-filter').value;
+  const k3f = document.getElementById('kpi3-filter').value;
+
+  let rows = [...DATA];
+  if (q) rows = rows.filter(d=>d.name.toLowerCase().includes(q)||d.code.includes(q));
+  if (sf) rows = rows.filter(d=>d.size===sf);
+  if (k1f) rows = rows.filter(d=>k1f==='pass'?d.kpi1_pass:!d.kpi1_pass);
+  if (k2f) rows = rows.filter(d=>k2f==='pass'?d.kpi2_pass:!d.kpi2_pass);
+  if (k3f) rows = rows.filter(d=>k3f==='pass'?d.kpi3_pass:!d.kpi3_pass);
+
+  rows.sort((a,b)=>{
+    let av=a[sortCol], bv=b[sortCol];
+    if (typeof av==='string') av=av.toLowerCase(), bv=bv.toLowerCase();
+    return sortAsc ? (av>bv?1:-1) : (av<bv?1:-1);
+  });
+
+  document.getElementById('row-count').textContent = `${rows.length} แห่ง`;
+
+  const tb = document.getElementById('table-body');
+  tb.innerHTML = rows.map(d => `
+    <tr onclick="openDetail('${d.code}')">
+      <td class="code-col">${d.code}</td>
+      <td class="name-col">${d.name}</td>
+      <td><span class="size-badge size-${d.size}">${d.size}</span></td>
+      <td class="pct-cell ${d.kpi1_pass?'pct-green':'pct-red'}">${d.kpi1_pct.toFixed(1)}%</td>
+      <td>${passBadge(d.kpi1_pass)}</td>
+      <td class="pct-cell ${d.kpi2_pass?'pct-green':'pct-red'}">${d.kpi2_pct.toFixed(1)}%</td>
+      <td>${passBadge(d.kpi2_pass)}</td>
+      <td class="pct-cell ${d.kpi3_pass?'pct-green':'pct-red'}">${d.kpi3_pct.toFixed(1)}%</td>
+      <td>${passBadge(d.kpi3_pass)}</td>
+      <td>
+        <span style="font-weight:700;color:${d.passCount===3?'var(--green)':d.passCount===2?'var(--gold)':d.passCount===1?'var(--text-muted)':'var(--red)'}">${d.passCount}/3</span>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(col) {
+  if (sortCol===col) sortAsc=!sortAsc;
+  else { sortCol=col; sortAsc=false; }
+  document.querySelectorAll('thead th').forEach(th=>{
+    th.classList.remove('sorted');
+    th.querySelector('.sort-arrow').textContent='↕';
+  });
+  event.target.classList.add('sorted');
+  event.target.querySelector('.sort-arrow').textContent = sortAsc?'↑':'↓';
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById('search-box').value='';
+  document.getElementById('size-filter').value='';
+  document.getElementById('kpi1-filter').value='';
+  document.getElementById('kpi2-filter').value='';
+  document.getElementById('kpi3-filter').value='';
+  renderTable();
+}
+
+function openDetail(code) {
+  const d = DATA.find(x=>x.code===code);
+  if (!d) return;
+
+  const kpi1Color = d.kpi1_pass ? 'var(--green)' : 'var(--red)';
+  const kpi2Color = d.kpi2_pass ? 'var(--gold)' : 'var(--red)';
+  const kpi3Color = d.kpi3_pass ? 'var(--purple)' : 'var(--red)';
+
+  const passStars = '★'.repeat(d.passCount) + '☆'.repeat(3-d.passCount);
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-code">${d.code}</div>
+      <div class="detail-name">${d.name}</div>
+      <div class="detail-size-row">
+        <span class="size-badge size-${d.size}">ขนาด ${d.size}</span>
+        <span style="color:${d.passCount===3?'var(--green)':d.passCount===2?'var(--gold)':'var(--text-muted)'}; font-size:18px; letter-spacing:2px">${passStars}</span>
+        <span style="font-size:12px;color:var(--text-muted)">ผ่าน ${d.passCount}/3 KPI</span>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-title">KPI ที่ 1 · การรับบริการแพทย์แผนไทย</div>
+        <div class="detail-kpi-block">
+          <div class="detail-kpi-top">
+            <div class="detail-kpi-label">ร้อยละผู้ป่วยนอกที่ได้รับบริการแพทย์แผนไทย<br><strong>เกณฑ์ ≥ 40%</strong></div>
+            <div class="detail-kpi-pct" style="color:${kpi1Color}">${d.kpi1_pct.toFixed(2)}%</div>
+          </div>
+          <div class="detail-kpi-bar"><div class="detail-kpi-bar-fill" style="width:${Math.min(100,d.kpi1_pct)}%;background:${kpi1Color}"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="detail-kpi-meta">OPD: ${d.opd.toLocaleString()} ครั้ง · แผนไทย: ${d.ttm.toLocaleString()} ครั้ง</div>
+            ${passBadge(d.kpi1_pass)}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">KPI ที่ 2 · มูลค่าการใช้ยาสมุนไพร</div>
+        <div class="detail-kpi-block">
+          <div class="detail-kpi-top">
+            <div class="detail-kpi-label">ร้อยละมูลค่าสมุนไพรเทียบยาทั้งหมด<br><strong>เกณฑ์: L≥15% / M≥20% / S≥25%</strong></div>
+            <div class="detail-kpi-pct" style="color:${kpi2Color}">${d.kpi2_pct.toFixed(2)}%</div>
+          </div>
+          <div class="detail-kpi-bar"><div class="detail-kpi-bar-fill" style="width:${Math.min(100,d.kpi2_pct)}%;background:${kpi2Color}"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="detail-kpi-meta">สมุนไพร: ${d.herb_val.toLocaleString('th',{maximumFractionDigits:0})} บาท / รวม: ${d.total_val.toLocaleString('th',{maximumFractionDigits:0})} บาท</div>
+            ${passBadge(d.kpi2_pass)}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">KPI ที่ 3 · มารดาหลังคลอด</div>
+        <div class="detail-kpi-block">
+          <div class="detail-kpi-top">
+            <div class="detail-kpi-label">ร้อยละมารดาหลังคลอดที่เข้าถึงบริการแพทย์แผนไทย<br><strong>เกณฑ์ ≥ 30%</strong></div>
+            <div class="detail-kpi-pct" style="color:${kpi3Color}">${d.kpi3_pct.toFixed(2)}%</div>
+          </div>
+          <div class="detail-kpi-bar"><div class="detail-kpi-bar-fill" style="width:${Math.min(100,d.kpi3_pct)}%;background:${kpi3Color}"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="detail-kpi-meta">มารดาทั้งหมด: ${d.postnatal_all} ราย · เข้าถึงบริการ: ${d.postnatal_ttm} ราย</div>
+            ${passBadge(d.kpi3_pass)}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">สรุปข้อมูลเพิ่มเติม</div>
+        <div class="detail-stats-row">
+          <div class="detail-stat">
+            <div class="detail-stat-label">ผู้ป่วยนอกทั้งหมด</div>
+            <div class="detail-stat-value" style="color:var(--blue)">${d.opd.toLocaleString()}</div>
+            <div style="font-size:11px;color:var(--text-dim)">ครั้ง/ปีงบ</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-label">บริการแพทย์แผนไทย</div>
+            <div class="detail-stat-value" style="color:var(--green)">${d.ttm.toLocaleString()}</div>
+            <div style="font-size:11px;color:var(--text-dim)">ครั้ง/ปีงบ</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-label">มูลค่ายาสมุนไพร</div>
+            <div class="detail-stat-value" style="color:var(--gold)">${(d.herb_val/1000).toFixed(1)}K</div>
+            <div style="font-size:11px;color:var(--text-dim)">บาท</div>
+          </div>
+          <div class="detail-stat">
+            <div class="detail-stat-label">มูลค่ายารวม</div>
+            <div class="detail-stat-value">${(d.total_val/1000).toFixed(1)}K</div>
+            <div style="font-size:11px;color:var(--text-dim)">บาท</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('detail-panel').classList.add('open');
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeDetail(); });
+
+// INIT
+renderOverview();
+renderTable();
+</script>
+</body>
+</html>
